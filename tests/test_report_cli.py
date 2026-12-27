@@ -35,6 +35,37 @@ def test_report_before_season(program):
     assert "Сезон начнётся 2026-10-19" in build_report(program, [], [], date(2026, 10, 1))
 
 
+def test_weekly_volume_and_dip_loads(program):
+    end = START + timedelta(days=6)
+    lifts = [
+        squat(-1, 65, 8),
+        LiftSet(START, "full_a", "squat", 1, 70, 8, 2),
+        LiftSet(START, "full_a", "chest_dips", 1, 0, 10, 2),
+        LiftSet(START, "full_a", "chest_dips", 2, 2.5, 8, 1),
+        LiftSet(START, "full_a", "chest_dips", 3, 2.5, 7, 1),
+        LiftSet(START, "full_a", "db_curl", 1, 10, 12, 2),
+        LiftSet(START, "upper_b", "dips", 1, 50, 10, 2),  # old template also allowed a machine press
+        LiftSet(end, "full_b", "front_squat", 1, 40, 6, 2),
+        LiftSet(end, "full_b", "chest_dips", 1, 5, 7, 2),
+        LiftSet(end, "upper_a", "row", 1, 22, 12, 2),
+        LiftSet(end, "upper_a", "triceps_pushdown", 1, 30, 12, 2),
+        LiftSet(end + timedelta(days=1), "full_a", "chest_dips", 1, 10, 6, 1),
+    ]
+    text = build_report(program, lifts, [], end)
+    assert "Тренировок за неделю: 4 · Всего подходов — 10" in text
+    assert "| Ноги | 2 |" in text
+    assert "| Брусья | 4 |" in text
+    assert "| Бицепс (прямые подходы) | 1 |" in text
+    assert "| Трицепс (прямые подходы) | 1 |" in text
+    assert "| Тяги на спину | 1 |" in text
+    assert "| Прочие | 1 |" in text
+    assert "2026-10-19 · без отягощения — 10" in text
+    assert "2026-10-19 · +2,5 кг — 8 / 7" in text
+    assert "2026-10-25 · +5 кг — 7" in text
+    assert "+10 кг" not in text and "+50 кг" not in text
+    assert program.exercise_names["chest_dips"] not in text.split("## Сила")[1]
+
+
 def test_cli_check_ok(repo, capsys):
     assert main(["--root", str(repo), "check"]) == 0
     assert capsys.readouterr().out.startswith("ok: 14 sets")
@@ -59,4 +90,9 @@ def test_cli_report_to_file(repo):
     text = out.read_text(encoding="utf-8")
     assert "Неделя 1 из 32, Вход" in text
     assert "Тренировок за неделю: 1" in text
+    assert "Всего подходов — 14" in text
+    assert "| Ноги | 12 |" in text
+    assert "| Тяги на спину | 2 |" in text
+    assert "| Брусья | 0 |" in text
+    assert "### Брусья" not in text
     assert "| Присед со штангой | 76.0 | — | ок |" in text

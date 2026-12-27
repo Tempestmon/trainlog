@@ -24,7 +24,7 @@
       "variants": [3, 4],
       "exercises": [
         {
-          "id": "squat",
+          "id": "squat", "group": "legs",
           "name": "Присед со штангой",
           "scheme": "top_backoff",
           "reps": [5, 8],
@@ -34,11 +34,11 @@
           "track": true,
           "note": "В раме со страховочными упорами"
         },
-        { "id": "leg_press", "name": "Жим ногами", "sets": 3, "reps": [10, 15], "increment_kg": 10 },
-        { "id": "leg_extension", "name": "Разгибания ног", "sets": 2, "reps": [12, 15], "increment_kg": 5, "note": "Последний подход в отказ" },
-        { "id": "leg_curl", "name": "Сгибания ног (сидя или лёжа)", "sets": 3, "reps": [8, 12], "increment_kg": 5 },
-        { "id": "calf_raise_standing", "name": "Икры стоя", "sets": 3, "reps": [8, 12], "increment_kg": 5, "note": "Пауза 1–2 с в растяжении" },
-        { "id": "lat_pulldown", "name": "Тяга верхнего блока", "sets": 2, "reps": [10, 12], "increment_kg": 5, "variants": [3] }
+        { "id": "leg_press", "group": "legs", "name": "Жим ногами", "sets": 3, "reps": [10, 15], "increment_kg": 10 },
+        { "id": "leg_extension", "group": "legs", "name": "Разгибания ног", "sets": 2, "reps": [12, 15], "increment_kg": 5, "note": "Последний подход в отказ" },
+        { "id": "leg_curl", "group": "legs", "name": "Сгибания ног (сидя или лёжа)", "sets": 3, "reps": [8, 12], "increment_kg": 5 },
+        { "id": "calf_raise_standing", "group": "legs", "name": "Икры стоя", "sets": 3, "reps": [8, 12], "increment_kg": 5, "note": "Пауза 1–2 с в растяжении" },
+        { "id": "lat_pulldown", "group": "pull", "name": "Тяга верхнего блока", "sets": 2, "reps": [10, 12], "increment_kg": 5, "variants": [3] }
       ]
     },
     {
@@ -57,12 +57,12 @@
           "track": true,
           "note": "Страховочные упоры или страхующий"
         },
-        { "id": "row", "name": "Тяга штанги или гантели к поясу", "sets": 3, "reps": [8, 12], "increment_kg": 2.5 },
+        { "id": "row", "group": "pull", "name": "Тяга штанги или гантели к поясу", "sets": 3, "reps": [8, 12], "increment_kg": 2.5 },
         { "id": "incline_db_press", "name": "Жим гантелей на наклонной", "sets": 2, "reps": [8, 12], "increment_kg": 2, "note": "Вес одной гантели" },
-        { "id": "lat_pulldown", "name": "Тяга верхнего блока", "sets": 2, "reps": [10, 12], "increment_kg": 5 },
+        { "id": "lat_pulldown", "group": "pull", "name": "Тяга верхнего блока", "sets": 2, "reps": [10, 12], "increment_kg": 5 },
         { "id": "lateral_raise", "name": "Махи гантелями в стороны", "sets": 3, "reps": [12, 20], "increment_kg": 1, "note": "Вес одной гантели" },
-        { "id": "db_curl", "name": "Сгибания рук с гантелями", "sets": 2, "reps": [8, 12], "increment_kg": 1, "note": "Вес одной гантели" },
-        { "id": "triceps_pushdown", "name": "Разгибания на блоке с канатом", "sets": 2, "reps": [10, 15], "increment_kg": 2.5 }
+        { "id": "db_curl", "group": "biceps", "name": "Сгибания рук с гантелями", "sets": 2, "reps": [8, 12], "increment_kg": 1, "note": "Вес одной гантели" },
+        { "id": "triceps_pushdown", "group": "triceps", "name": "Разгибания на блоке с канатом", "sets": 2, "reps": [10, 15], "increment_kg": 2.5 }
       ]
     },
     {
@@ -70,11 +70,11 @@
       "name": "Ноги B — задняя поверхность и ягодицы",
       "variants": [3, 4],
       "exercises": [
-        { "id": "romanian_deadlift", "name": "Румынская тяга со штангой", "sets": 3, "reps": [6, 10], "increment_kg": 5, "track": true },
-        { "id": "bulgarian_split_squat", "name": "Болгарские сплит-приседы", "sets": 3, "reps": [8, 10], "increment_kg": 2, "note": "Вес одной гантели, повторы на ногу" },
-        { "id": "hack_squat", "name": "Гакк-присед или жим ногами", "sets": 3, "reps": [8, 12], "increment_kg": 10 },
-        { "id": "leg_curl", "name": "Сгибания ног лёжа", "sets": 2, "reps": [10, 15], "increment_kg": 5, "note": "Последний подход в отказ" },
-        { "id": "calf_raise_seated", "name": "Икры сидя", "sets": 3, "reps": [12, 20], "increment_kg": 5 },
+        { "id": "romanian_deadlift", "group": "legs", "name": "Румынская тяга со штангой", "sets": 3, "reps": [6, 10], "increment_kg": 5, "track": true },
+        { "id": "bulgarian_split_squat", "group": "legs", "name": "Болгарские сплит-приседы", "sets": 3, "reps": [8, 10], "increment_kg": 2, "note": "Вес одной гантели, повторы на ногу" },
+        { "id": "hack_squat", "group": "legs", "name": "Гакк-присед или жим ногами", "sets": 3, "reps": [8, 12], "increment_kg": 10 },
+        { "id": "leg_curl", "group": "legs", "name": "Сгибания ног лёжа", "sets": 2, "reps": [10, 15], "increment_kg": 5, "note": "Последний подход в отказ" },
+        { "id": "calf_raise_seated", "group": "legs", "name": "Икры сидя", "sets": 3, "reps": [12, 20], "increment_kg": 5 },
         { "id": "db_shoulder_press", "name": "Жим гантелей сидя", "sets": 2, "reps": [8, 12], "increment_kg": 2, "variants": [3], "note": "Вес одной гантели" }
       ]
     },
@@ -83,12 +83,112 @@
       "name": "Верх B — вертикаль и плечи",
       "variants": [4],
       "exercises": [
-        { "id": "pull_up", "name": "Подтягивания", "sets": 3, "reps": [6, 10], "increment_kg": 2.5, "note": "Вес — дополнительный, 0 = свой вес" },
+        { "id": "pull_up", "group": "pull", "name": "Подтягивания", "sets": 3, "reps": [6, 10], "increment_kg": 2.5, "note": "Вес — дополнительный, 0 = свой вес" },
         { "id": "db_shoulder_press", "name": "Жим гантелей сидя или в тренажёре", "sets": 3, "reps": [8, 12], "increment_kg": 2, "note": "Вес одной гантели" },
-        { "id": "chest_supported_row", "name": "Тяга с упором грудью", "sets": 3, "reps": [8, 12], "increment_kg": 2.5 },
+        { "id": "chest_supported_row", "group": "pull", "name": "Тяга с упором грудью", "sets": 3, "reps": [8, 12], "increment_kg": 2.5 },
         { "id": "dips", "name": "Брусья или жим в хаммере", "sets": 2, "reps": [8, 12], "increment_kg": 2.5, "note": "На брусьях вес — дополнительный" },
         { "id": "rear_delt_fly", "name": "Обратные разведения", "sets": 2, "reps": [12, 20], "increment_kg": 1 },
-        { "id": "hammer_curl", "name": "Молотки", "sets": 2, "reps": [8, 12], "increment_kg": 1, "note": "Вес одной гантели" }
+        { "id": "hammer_curl", "group": "biceps", "name": "Молотки", "sets": 2, "reps": [8, 12], "increment_kg": 1, "note": "Вес одной гантели" }
+      ]
+    },
+    {
+      "id": "full_a",
+      "name": "А · Присед и брусья",
+      "variants": [2],
+      "exercises": [
+        {
+          "id": "squat", "group": "legs",
+          "name": "Присед со штангой на спине",
+          "sets": 3, "reps": [6, 10], "increment_kg": 2.5, "rir_min": 2,
+          "start_kg": 60,
+          "track": true,
+          "note": "Разомнись в раме со страховочными упорами. Записывай только рабочие подходы."
+        },
+        {
+          "id": "chest_dips", "group": "dips",
+          "name": "Брусья с акцентом на грудь",
+          "sets": 3, "reps": [8, 12], "increment_kg": 2.5, "rir_min": 2,
+          "start_kg": 0,
+          "note": "Слегка наклонись вперёд, опускайся плавно до комфортной глубины. Вписывай только добавочный вес, 0 = свой вес."
+        },
+        {
+          "id": "romanian_deadlift", "group": "legs",
+          "name": "Румынская тяга со штангой",
+          "sets": 2, "reps": [8, 10], "increment_kg": 2.5, "rir_min": 2,
+          "start_kg": 40,
+          "track": true,
+          "note": "Отводи таз назад, держи гриф близко к ногам."
+        },
+        {
+          "id": "db_row", "group": "pull",
+          "name": "Тяга гантели к поясу с опорой",
+          "sets": 2, "reps": [8, 12], "increment_kg": 2, "rir_min": 1,
+          "start_kg": 18,
+          "note": "Вес одной гантели, повторы на сторону."
+        },
+        {
+          "id": "db_curl", "group": "biceps",
+          "name": "Сгибания рук с гантелями",
+          "sets": 3, "reps": [8, 12], "increment_kg": 1, "rir_min": 1,
+          "start_kg": 8,
+          "note": "Вес одной гантели. Разворачивай ладони вверх, не раскачивай корпус."
+        },
+        {
+          "id": "db_overhead_extension", "group": "triceps",
+          "name": "Разгибание рук с гантелью из-за головы",
+          "sets": 2, "reps": [10, 15], "increment_kg": 1, "rir_min": 1,
+          "start_kg": 8,
+          "note": "Одна гантель в обеих руках. Двигайся в комфортной для локтей амплитуде."
+        }
+      ]
+    },
+    {
+      "id": "full_b",
+      "name": "Б · Брусья и присед на груди",
+      "variants": [2],
+      "exercises": [
+        {
+          "id": "chest_dips", "group": "dips",
+          "name": "Брусья с акцентом на грудь",
+          "sets": 3, "reps": [6, 10], "increment_kg": 2.5, "rir_min": 2,
+          "start_kg": 0,
+          "note": "Слегка наклонись вперёд, без раскачки и провала в плечах. Вписывай только добавочный вес, 0 = свой вес."
+        },
+        {
+          "id": "front_squat", "group": "legs",
+          "name": "Присед со штангой на груди",
+          "sets": 3, "reps": [6, 10], "increment_kg": 2.5, "rir_min": 2,
+          "start_kg": 20,
+          "track": true,
+          "note": "Начни с пустого грифа в раме. Держи локти высоко, гриф на передних дельтах."
+        },
+        {
+          "id": "bulgarian_split_squat", "group": "legs",
+          "name": "Болгарские приседы с гантелями",
+          "sets": 2, "reps": [8, 12], "increment_kg": 1, "rir_min": 2,
+          "start_kg": 6,
+          "note": "Вес одной гантели, повторы на ногу. Обе ноги вместе — одна строка."
+        },
+        {
+          "id": "pull_up", "group": "pull",
+          "name": "Подтягивания",
+          "sets": 2, "reps": [5, 10], "increment_kg": 2.5, "rir_min": 1,
+          "start_kg": 0,
+          "note": "Вписывай только добавочный вес, 0 = свой вес."
+        },
+        {
+          "id": "ez_curl", "group": "biceps",
+          "name": "Сгибания рук с EZ-грифом",
+          "sets": 3, "reps": [8, 12], "increment_kg": 2.5, "rir_min": 1,
+          "note": "Запиши общий вес с грифом. Держи локти у корпуса."
+        },
+        {
+          "id": "db_lying_extension", "group": "triceps",
+          "name": "Французский жим лёжа с гантелями",
+          "sets": 2, "reps": [10, 15], "increment_kg": 1, "rir_min": 1,
+          "start_kg": 4,
+          "note": "Вес одной гантели. Ладони друг к другу, опускай гантели плавно."
+        }
       ]
     }
   ]

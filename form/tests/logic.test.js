@@ -163,3 +163,67 @@ test("roleLabel and orderText", () => {
   assert.equal(L.orderText(ex("upper_a", "bench_press")), "Порядок: разминка (не записывать) → топ 5–8 → 2 добив. по 90%");
   assert.equal(L.orderText(ex("upper_a", "row")), null);
 });
+
+const [fullA, fullB] = L.sessionsForVariant(program, 2);
+const performed = (session, date, exercise, weight, reps, rir = 2) =>
+  L.buildLiftRecords(date, session.id, [{ exercise, sets: reps.map((r) => ({ weight, reps: r, rir })) }]);
+
+test("two days cover both priorities in each visit, with a 24-set entry and 30-set regular rotation", () => {
+  const sessions = L.sessionsForVariant(program, 2);
+  assert.deepEqual(sessions.map((s) => s.id), ["full_a", "full_b"]);
+  const volume = {};
+  for (const session of sessions) {
+    const start = L.planSession(session, 2, [], "2026-12-28");
+    assert.ok(start.intro);
+    assert.equal(start.exercises.length, 6);
+    assert.ok(start.exercises.every(({ plan }) => plan.sets.length === 2));
+    const history = performed(session, "2026-12-28", "chest_dips", 0, [8, 8]);
+    const normal = L.planSession(session, 2, history, "2027-01-04");
+    assert.equal(normal.intro, false);
+    assert.equal(normal.exercises.reduce((n, { plan }) => n + plan.sets.length, 0), 15);
+    for (const { ex, plan } of normal.exercises) {
+      volume[ex.group] = (volume[ex.group] || 0) + plan.sets.length;
+    }
+  }
+  assert.deepEqual(volume, { legs: 10, dips: 6, pull: 4, biceps: 6, triceps: 4 });
+});
+
+test("rotate by visits, even across an empty week, and ignore other splits or future entries", () => {
+  const records = [
+    ...performed(fullB, "2027-01-12", "chest_dips", 0, [10]),
+    ...performed(fullA, "2026-12-28", "squat", 60, [8]),
+    ...history,
+  ];
+  const next = (date) => L.nextSessionId([fullA, fullB], records, date);
+  assert.equal(next("2026-12-27"), "full_a");
+  assert.equal(next("2027-01-11"), "full_b");
+  assert.equal(next("2027-01-12"), "full_a");
+});
+
+test("old squat is context only, and after 21 days new loads need reassessment", () => {
+  const records = performed({ id: "legs_a" }, "2026-11-12", "squat", 75, [8], 4);
+  const squatPlan = (date) => L.planSession(fullA, 2, records, date).exercises[0].plan;
+  assert.deepEqual(squatPlan("2026-12-28").sets.map((s) => s.weight), [60, 60]);
+  assert.match(squatPlan("2026-12-28").hint, /75×8/);
+  records.push(...performed(fullA, "2026-12-28", "squat", 65, [10, 10, 10]));
+  assert.deepEqual(squatPlan("2027-01-17").sets.map((s) => s.weight), [67.5, 67.5, 67.5]);
+  assert.deepEqual(squatPlan("2027-01-18").sets.map((s) => s.weight), [null, null]);
+});
+
+test("dip progression stays separate, requires full sets and RIR, and never doubles the step", () => {
+  const aDips = ex(fullA.id, "chest_dips");
+  const records = performed(fullA, "2026-12-28", "chest_dips", 5, [12, 12, 12]);
+  const freshB = L.planSession(fullB, 2, records, "2026-12-31").exercises[0].plan;
+  assert.deepEqual(freshB.sets.map((s) => s.weight), [0, 0]);
+  assert.doesNotMatch(freshB.hint, /5×12/);
+  const set = (rir, weight = 0) => ({ weight, reps: 12, rir });
+  const weight = (...sets) => L.suggest(aDips, last(sets)).sets[0].weight;
+  assert.equal(weight(set(3), set(3)), 0);
+  assert.equal(weight(set(2), set(2), set(null)), 0);
+  assert.equal(weight(set(1), set(2), set(2)), 0);
+  assert.equal(weight(set(2, 5), set(2), set(2)), 0);
+  assert.equal(weight(set(null), set(null), set(5)), 2.5);
+  assert.throws(() => L.buildLiftRecords("2026-12-31", "full_b", [
+    { exercise: "ez_curl", sets: [{ weight: "", reps: "10" }] },
+  ]), /укажи вес/);
+});
