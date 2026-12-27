@@ -13,7 +13,7 @@
     repo: "",
     branch: "main",
     token: "",
-    variant: 3,
+    variant: 2,
   };
   const MAX_CONFLICT_RETRIES = 3;
 
@@ -171,16 +171,22 @@
   // ---------- workout panel ----------
 
   function renderVariant() {
-    $$("#variant button").forEach((b) =>
-      b.setAttribute("aria-pressed", String(Number(b.dataset.variant) === state.settings.variant)),
-    );
+    $$("#variant button").forEach((b) => {
+      const variant = Number(b.dataset.variant);
+      b.hidden = Boolean(state.program && !L.sessionsForVariant(state.program, variant).length);
+      b.setAttribute("aria-pressed", String(variant === state.settings.variant));
+    });
   }
 
   function renderSessions() {
     const box = $("#sessions");
     box.textContent = "";
     if (!state.program) return;
-    for (const s of L.sessionsForVariant(state.program, state.settings.variant)) {
+    const sessions = L.sessionsForVariant(state.program, state.settings.variant);
+    const next = state.settings.variant === 2
+      ? L.nextSessionId(sessions, state.liftRecords, $("#date").value || today())
+      : null;
+    for (const s of sessions) {
       box.append(
         h("button", {
           type: "button",
@@ -188,8 +194,10 @@
           "data-session": s.id,
           "aria-pressed": String(s.id === state.sessionId),
           text: s.name,
-          onclick: () => selectSession(s.id),
-        }),
+          onclick: () => {
+            if (s.id !== state.sessionId) selectSession(s.id);
+          },
+        }, s.id === next ? h("span", { class: "next", text: "По плану" }) : null),
       );
     }
   }
@@ -258,9 +266,14 @@
     const box = $("#exercises");
     box.textContent = "";
     const date = $("#date").value || today();
-    for (const ex of L.exercisesFor(session, state.settings.variant)) {
-      const last = L.lastPerformance(state.liftRecords, sessionId, ex.id, date);
-      const plan = L.suggest(ex, last);
+    const workout = L.planSession(session, state.settings.variant, state.liftRecords, date);
+    const volume = workout.exercises.reduce((total, item) => total + item.plan.sets.length, 0);
+    const note = $("#plan-note");
+    note.hidden = state.settings.variant !== 2;
+    note.textContent = workout.intro
+      ? "Облегчённый день · " + volume + " подходов. Оставляй около 3 повторов в запасе. Подстрой вес по ощущениям."
+      : "Обычный день · " + volume + " подходов. Если ещё восстанавливаешься, оставь по два подхода.";
+    for (const { ex, plan } of workout.exercises) {
       const fromDraft = draft && draft.entries && draft.entries[ex.id];
       const sets = fromDraft || plan.sets.map((p) => ({ weight: p.weight, reps: null, rir: null }));
       const list = h("div", { class: "sets" });
@@ -269,7 +282,7 @@
         h("section", { class: "exercise", "data-exercise": ex.id }, [
           h("header", {}, [
             h("h3", { text: ex.name }),
-            h("span", { class: "target", text: ex.reps[0] + "–" + ex.reps[1] }),
+            h("span", { class: "target", text: (state.settings.variant === 2 ? plan.sets.length + " × " : "") + ex.reps.join("–") }),
           ]),
           ex.note ? h("p", { class: "note", text: ex.note }) : null,
           L.orderText(ex) ? h("p", { class: "order", text: L.orderText(ex) }) : null,
@@ -303,6 +316,7 @@
   function collectEntries() {
     return $$(".exercise").map((card) => ({
       exercise: card.dataset.exercise,
+      name: $("h3", card).textContent,
       sets: $$(".sets .set", card).map((row) => ({
         weight: $(".w", row).value,
         reps: $(".r", row).value,
@@ -315,7 +329,7 @@
     if (!state.sessionId) return;
     const entries = {};
     for (const e of collectEntries()) entries[e.exercise] = e.sets;
-    save(DRAFT_KEY, { date: $("#date").value, session: state.sessionId, entries });
+    save(DRAFT_KEY, { date: $("#date").value, session: state.sessionId, variant: state.settings.variant, entries });
   }
 
   async function submitWorkout() {
@@ -345,6 +359,7 @@
         setStatus("#workout-status", "Отменено", "");
       } else {
         state.liftRecords = L.parseCsv(res.text).records;
+        renderSessions();
         save(DRAFT_KEY, null);
         setStatus("#workout-status", "Записано: " + records.length + " подходов", "ok");
       }
@@ -427,9 +442,15 @@
     state.program = JSON.parse(prog.text);
     const lifts = await getFile(PATHS.lifts);
     state.liftRecords = L.parseCsv(lifts.text).records;
-    renderSessions();
     const draft = load(DRAFT_KEY);
-    if (draft && draft.session && state.program.sessions.some((s) => s.id === draft.session)) {
+    const saved = draft && state.program.sessions.find((s) => s.id === draft.session);
+    const variants = saved ? (saved.variants || [3, 4]) :
+      [2, 3, 4].filter((v) => L.sessionsForVariant(state.program, v).length);
+    if (saved && variants.includes(draft.variant)) state.settings.variant = draft.variant;
+    if (!variants.includes(state.settings.variant)) state.settings.variant = variants[0];
+    renderVariant();
+    renderSessions();
+    if (saved) {
       if (draft.date) $("#date").value = draft.date;
       selectSession(draft.session, draft);
       setStatus("#workout-status", "Восстановлен несохранённый черновик", "");
@@ -440,6 +461,7 @@
     $$(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
     $$("#variant button").forEach((b) =>
       b.addEventListener("click", () => {
+        if (state.settings.variant === Number(b.dataset.variant)) return;
         state.settings.variant = Number(b.dataset.variant);
         save(SETTINGS_KEY, state.settings);
         renderVariant();
@@ -449,6 +471,7 @@
         if (state.sessionId && stillValid) selectSession(state.sessionId);
         else {
           state.sessionId = null;
+          $("#plan-note").hidden = true;
           $("#exercises").textContent = "";
           $("#save-workout").hidden = true;
           renderSessions();
@@ -458,6 +481,7 @@
     $("#exercises").addEventListener("input", saveDraft);
     $("#date").addEventListener("change", () => {
       if (state.sessionId) selectSession(state.sessionId);
+      else renderSessions();
     });
     $("#save-workout").addEventListener("click", submitWorkout);
     $("#save-body").addEventListener("click", submitBody);

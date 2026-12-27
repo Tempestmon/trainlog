@@ -110,7 +110,18 @@
   }
 
   function exercisesFor(session, variant) {
-    return session.exercises.filter((e) => (e.variants || [3, 4]).includes(variant));
+    return session.exercises.filter((e) => !e.variants || e.variants.includes(variant));
+  }
+
+  function nextSessionId(sessions, records, date) {
+    const ids = sessions.map((s) => s.id);
+    let latest = null;
+    for (const row of records) {
+      if (row.date <= date && ids.includes(row.session) && (!latest || row.date >= latest.date)) {
+        latest = row;
+      }
+    }
+    return latest ? ids[(ids.indexOf(latest.session) + 1) % ids.length] : ids[0];
   }
 
   // ---------- history ----------
@@ -203,20 +214,34 @@
 
     const n = exercise.sets;
     if (!last || last.sets.length === 0) {
+      const start = exercise.start_kg ?? null;
       return {
-        sets: Array.from({ length: n }, () => ({ weight: null, reps: [lo, hi], role: null })),
-        hint: "Первый раз: вес на " + hi + " повторов с 2–3 в запасе",
+        sets: Array.from({ length: n }, () => ({ weight: start, reps: [lo, hi], role: null })),
+        hint: start === null
+          ? "Подбери вес на " + lo + "–" + hi + " повторов с запасом 2–3"
+          : "Начни с " + lo + " повторов. Оставь 2–3 в запасе.",
       };
     }
     const allAtTop = last.sets.every((s) => s.reps >= hi);
     const lastRir = last.sets[last.sets.length - 1].rir;
     const base = Math.max(...last.sets.map((s) => s.weight));
+    // The two-day plan requires a full session at one weight and a recorded
+    // final RIR. A short return workout never earns a three-set increase.
+    const strict = exercise.rir_min !== undefined;
+    const ready = !strict || (
+      last.sets.length >= n && lastRir !== null &&
+      last.sets.every((s) => s.weight === base && (s.rir === null || s.rir >= exercise.rir_min))
+    );
     let next = base;
     let hint;
-    if (allAtTop) {
-      const step = lastRir !== null && lastRir >= 5 ? inc * 2 : inc;
+    if (allAtTop && ready) {
+      const step = !strict && lastRir !== null && lastRir >= 5 ? inc * 2 : inc;
       next = base + step;
       hint = "Прошлый раз " + describe(last) + " → +" + fmt(step) + " кг";
+    } else if (strict) {
+      next = last.sets[last.sets.length - 1].weight;
+      hint = "Прошлый раз " + describe(last) + " → цель " + n + "×" + hi +
+        " с запасом от " + exercise.rir_min + ". Укажи запас в последнем подходе.";
     } else {
       hint = "Прошлый раз " + describe(last) + " → тот же вес, добей " + hi + " во всех подходах";
     }
@@ -224,6 +249,33 @@
       sets: Array.from({ length: n }, () => ({ weight: next, reps: [lo, hi], role: null })),
       hint,
     };
+  }
+
+  // A and B use different rep ranges for dips. Keep their loads separate,
+  // including on the first visit after switching from the old split.
+  function planSession(session, variant, records, date) {
+    const twoDays = variant === 2;
+    const history = twoDays
+      ? records.filter((r) => r.session === session.id && r.date < date)
+      : records;
+    const cutoff = Date.parse(date) - 21 * 86400000;
+    const recent = (d) => Date.parse(d) > cutoff;
+    const intro = twoDays && !history.some((r) => recent(r.date));
+    const exercises = exercisesFor(session, variant).map((ex) => {
+      const last = lastPerformance(history, session.id, ex.id, date);
+      const stale = twoDays && last && !recent(last.date);
+      const plan = suggest(ex, stale ? null : last);
+      if (stale) {
+        plan.hint = last.date + " · " + describe(last) + ". Подбери вес заново с запасом 3 повтора.";
+        for (const set of plan.sets) if (set.weight !== 0) set.weight = null;
+      } else if (twoDays && !last && ex.group !== "dips") {
+        const previous = lastPerformance(records, session.id, ex.id, date);
+        if (previous) plan.hint = previous.date + " · " + describe(previous) + ". " + plan.hint;
+      }
+      if (intro) plan.sets = plan.sets.slice(0, 2);
+      return { ex, plan };
+    });
+    return { intro, exercises };
   }
 
   // ---------- records from form input ----------
@@ -234,7 +286,10 @@
     for (const e of entries) {
       let n = 0;
       for (const s of e.sets) {
-        if (s.weight === "" || s.weight === null || s.reps === "" || s.reps === null) continue;
+        if (s.reps === "" || s.reps === null) continue;
+        if (s.weight === "" || s.weight === null) {
+          throw new Error((e.name || e.exercise) + " — укажи вес. Для своего веса введи 0.");
+        }
         const weight = Number(s.weight);
         const reps = Number(s.reps);
         if (!Number.isFinite(weight) || weight < 0) throw new Error(e.exercise + ": неверный вес");
@@ -298,6 +353,8 @@
     b64ToUtf8,
     sessionsForVariant,
     exercisesFor,
+    nextSessionId,
+    planSession,
     lastPerformance,
     roundDown,
     suggest,

@@ -98,7 +98,7 @@ class TestProgram:
     def test_real_program(self, program):
         assert program.start_date == date(2026, 10, 19)
         assert program.total_weeks == 32
-        assert program.tracked == ["squat", "bench_press", "romanian_deadlift"]
+        assert program.tracked == ["squat", "bench_press", "romanian_deadlift", "front_squat"]
         assert program.exercise_names["leg_curl"].startswith("Сгибания ног")
 
     def _raw(self):
@@ -128,4 +128,20 @@ class TestProgram:
         raw = self._raw()
         del raw["nutrition"]["high_weeks"]
         with pytest.raises(ProgramError, match="missing 'high_weeks'"):
+            parse_program(raw)
+
+    def test_groups_are_optional_and_shared_across_templates(self):
+        raw = self._raw()
+        assert parse_program(raw).exercise_groups == {}
+        exercise = {"id": "e", "name": "E", "group": "legs"}
+        raw["sessions"].append({"id": "s2", "name": "S2", "exercises": [exercise]})
+        assert parse_program(raw).exercise_groups == {"e": "legs"}
+        raw["sessions"][0]["exercises"][0]["group"] = "pull"
+        with pytest.raises(ProgramError, match="conflicting groups"):
+            parse_program(raw)
+
+    def test_unknown_group(self):
+        raw = self._raw()
+        raw["sessions"][0]["exercises"][0]["group"] = "leg"
+        with pytest.raises(ProgramError, match="unknown group"):
             parse_program(raw)

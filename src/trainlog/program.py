@@ -8,6 +8,14 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+GROUP_NAMES = {
+    "legs": "Ноги",
+    "dips": "Брусья",
+    "biceps": "Бицепс (прямые подходы)",
+    "triceps": "Трицепс (прямые подходы)",
+    "pull": "Тяги на спину",
+}
+
 
 class ProgramError(ValueError):
     """program.json is malformed."""
@@ -37,6 +45,7 @@ class Exercise:
     id: str
     name: str
     track: bool
+    group: str | None = None
 
 
 @dataclass(frozen=True)
@@ -65,6 +74,11 @@ class Program:
             for e in s.exercises:
                 names.setdefault(e.id, e.name)
         return names
+
+    @property
+    def exercise_groups(self) -> dict[str, str]:
+        """A group declared in any template applies to the exercise's entire history."""
+        return {e.id: e.group for s in self.sessions for e in s.exercises if e.group is not None}
 
     @property
     def tracked(self) -> list[str]:
@@ -116,6 +130,7 @@ def parse_program(raw: dict[str, Any]) -> Program:
     nutrition = Nutrition(**{k: _req(n, k, "nutrition") for k in Nutrition.__dataclass_fields__})
 
     sessions = []
+    groups: dict[str, str] = {}
     for i, s in enumerate(_req(raw, "sessions", "program")):
         where = f"sessions[{i}]"
         exercises = tuple(
@@ -123,9 +138,18 @@ def parse_program(raw: dict[str, Any]) -> Program:
                 id=_req(e, "id", f"{where}.exercises[{j}]"),
                 name=_req(e, "name", f"{where}.exercises[{j}]"),
                 track=bool(e.get("track", False)),
+                group=e.get("group"),
             )
             for j, e in enumerate(_req(s, "exercises", where))
         )
+        for j, exercise in enumerate(exercises):
+            group = exercise.group
+            if group is None:
+                continue
+            if not isinstance(group, str) or group not in GROUP_NAMES:
+                raise ProgramError(f"{where}.exercises[{j}]: unknown group {group!r}")
+            if groups.setdefault(exercise.id, group) != group:
+                raise ProgramError(f"{where}.exercises[{j}]: conflicting groups for {exercise.id!r}")
         sessions.append(Session(id=_req(s, "id", where), name=_req(s, "name", where), exercises=exercises))
 
     return Program(start_date=start, blocks=blocks, nutrition=nutrition, sessions=tuple(sessions))
