@@ -98,3 +98,15 @@ date,session,exercise,set,weight_kg,reps,rir
 2026-11-12,legs_a,leg_curl,2,35,9,0
 2026-11-12,legs_a,leg_curl,3,35,6,0
 2026-11-12,legs_a,lat_pulldown,1,50,12,2
+2026-12-27,full_a,squat,1,60,10,4
+2026-12-27,full_a,squat,2,60,10,4
+2026-12-27,full_a,chest_dips,1,0,6,2
+2026-12-27,full_a,chest_dips,2,0,6,2
+2026-12-27,full_a,romanian_deadlift,1,40,10,2
+2026-12-27,full_a,romanian_deadlift,2,40,10,2
+2026-12-27,full_a,db_row,1,18,10,4
+2026-12-27,full_a,db_row,2,18,12,3
+2026-12-27,full_a,db_curl,1,8,10,6
+2026-12-27,full_a,db_curl,2,9,12,2
+2026-12-27,full_a,db_overhead_extension,1,8,15,5
+2026-12-27,full_a,db_overhead_extension,2,9,15,2
