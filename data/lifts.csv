@@ -110,3 +110,15 @@ date,session,exercise,set,weight_kg,reps,rir
 2026-12-27,full_a,db_curl,2,9,12,2
 2026-12-27,full_a,db_overhead_extension,1,8,15,5
 2026-12-27,full_a,db_overhead_extension,2,9,15,2
+2026-12-30,full_b,chest_dips,1,0,10,2
+2026-12-30,full_b,chest_dips,2,0,10,1
+2026-12-30,full_b,front_squat,1,40,10,4
+2026-12-30,full_b,front_squat,2,45,10,3
+2026-12-30,full_b,bulgarian_split_squat,1,6,10,2
+2026-12-30,full_b,bulgarian_split_squat,2,6,10,2
+2026-12-30,full_b,pull_up,1,0,8,2
+2026-12-30,full_b,pull_up,2,0,8,1
+2026-12-30,full_b,ez_curl,1,23,12,1
+2026-12-30,full_b,ez_curl,2,23,12,1
+2026-12-30,full_b,db_lying_extension,1,6,12,6
+2026-12-30,full_b,db_lying_extension,2,8,15,2
